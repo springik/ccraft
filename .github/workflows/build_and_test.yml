@@ -1,0 +1,40 @@
+name: CMake Build & Test
+
+on:
+  push:
+    branches: [ "master" ]
+  pull_request:
+    branches: [ "master" ]
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            cc: gcc-14
+            install: sudo apt-get update && sudo apt-get install -y gcc-14
+          - os: ubuntu-latest
+            cc: clang-18
+            install: sudo apt-get update && sudo apt-get install -y clang-18
+    runs-on: ${{ matrix.os }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Install C23 compiler
+        if: matrix.install != ''
+        run: ${{ matrix.install }}
+
+      - name: Config CMake
+        env:
+          CC: ${{ matrix.cc }}
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build --config Release --parallel
+
+      - name: Run tests
+        run: ctest --test-dir build -C Release --output-on-failure --no-tests=ignore
