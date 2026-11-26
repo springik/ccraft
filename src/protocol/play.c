@@ -146,7 +146,7 @@ static void play_enter(ProtocolContext* ctx) {
 
 static MinecraftState play_handle(ProtocolContext* ctx, uint32_t packet_id, const uint8_t* data, size_t len) {
     if (packet_id == 0x00) {
-        printf("%s confirmed spawn location", ctx->username);
+        printf("%s confirmed spawn location\n", ctx->username);
     } else if (packet_id == 0x14) {
         // serverbound keep alive response (8byte long)
     }
