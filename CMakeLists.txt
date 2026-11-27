@@ -20,4 +20,8 @@ add_executable(ccraft src/main.c src/network/tcp_server.c
         src/protocol/configuration.c
         src/protocol/play.c
         include/protocol/states.h
-        include/network/tcp_server.h)
+        include/network/tcp_server.h
+        include/world/chunk_builder.h
+        src/world/chunk_builder.c
+        include/common/byte_writer.h
+        src/common/byte_writer.c)
