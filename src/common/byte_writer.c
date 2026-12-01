@@ -10,7 +10,7 @@ void bw_init(ByteWriter* bw, uint8_t* buff, size_t cap)
     bw->buff = buff;
     bw->cap = cap;
     bw->len = 0;
-    bw->overflow = (buff == nullptr && cap >0);
+    bw->overflow = (buff == nullptr && cap > 0);
 }
 
 static bool bw_reserve(ByteWriter* bw, size_t needed)
@@ -126,4 +126,15 @@ void bw_write_string(ByteWriter* bw, const char* str)
     size_t str_len = strlen(str);
     bw_write_varint(bw, (int32_t)str_len);
     bw_write_bytes(bw, (uint8_t*)str, str_len);
+}
+
+void bw_write_uuid(ByteWriter* bw, const uint8_t uuid[16])
+{
+    if (uuid == nullptr)
+    {
+        bw->overflow = true;
+        return;
+    }
+
+    bw_write_bytes(bw, uuid, 16);
 }
