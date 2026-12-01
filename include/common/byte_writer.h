@@ -35,3 +35,4 @@ void bw_write_f64(ByteWriter* bw, double v);
 void bw_write_varint(ByteWriter* bw, int32_t v);
 void bw_write_bytes(ByteWriter* bw, const uint8_t* buff, size_t len);
 void bw_write_string(ByteWriter* bw, const char* str);
+void bw_write_uuid(ByteWriter* bw, const uint8_t uuid[16]);
