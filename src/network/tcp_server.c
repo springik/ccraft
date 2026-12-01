@@ -9,6 +9,7 @@
 #include <stdlib.h>
 #include <sys/socket.h>
 #include <poll.h>
+#include <errno.h>
 
 #include "../../include/network/connection.h"
 #include "../../include/protocol/context.h"
@@ -34,24 +35,32 @@ void handle_new_connection(int client_fd) {
 void network_send_data(NetworkConnection* conn, const uint8_t* data, size_t len) {
     if (conn == nullptr || conn->socket_fd == 0)
         return;
-
+/*
     printf("[NET] sending %zu bytes\n", len);
     for (size_t i = 0; i < len && i < len; i++) {
         printf(" %02x", data[i]);
     }
     printf("\n");
-
+*/
     size_t total_sent = 0;
     // "Temporary" solution for testing. Should be replaced when there's a network solution
     while (total_sent < len) {
         ssize_t sent = send(conn->socket_fd, data + total_sent, len - total_sent, MSG_NOSIGNAL);
 
-        if (sent <= 0) {
-            //socket closed or send buff filled
-            break;
+        // We sent stuff succful
+        if (sent > 0)
+        {
+            total_sent += (size_t)sent;
+            continue;
         }
 
-        total_sent += sent;
+        // Something happened -> continue
+        if (sent < 0 && (errno == EINTR || errno == EAGAIN || errno == EWOULDBLOCK)) {
+            continue;
+        }
+
+        // peer closed or fatal sock err(sent == 0)
+        break;
     }
 }
 
@@ -86,7 +95,7 @@ static void handle_client(int client_fd) {
             break; // Single packet over 4KB buff
 
         ssize_t n = recv(client_fd, net_conn->read_buffer + net_conn->read_cursor, space_left, 0);
-        printf("[NET] recv returned %zd bytes\n", n);
+        //printf("[NET] recv returned %zd bytes\n", n);
         if (n <= 0)
             break; // Client closed socket or netwrk err
 
