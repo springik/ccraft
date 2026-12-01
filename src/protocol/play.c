@@ -7,6 +7,7 @@
 #include "../../include/protocol/state_machine.h"
 #include "../../include/protocol/context.h"
 #include "../../include/protocol/packet_builder.h"
+#include "../../include/world/chunk_builder.h"
 
 static void send_login_play(ProtocolContext* ctx) {
     PacketBuilder pb;
@@ -111,6 +112,21 @@ static void send_empty_chunk(ProtocolContext* ctx, int32_t chunk_x, int32_t chun
     pb_send(&pb, ctx->net_conn);
 }
 
+static void send_flat_chunk(ProtocolContext* ctx, int32_t chunk_x, int32_t chunk_z)
+{
+    ChunkBuilder cb;
+    cb_init(&cb, chunk_x, chunk_z);
+
+    cb_fill_layers(&cb, -64, 59, BLOCK_STONE);
+    cb_fill_layers(&cb, 60, 62, BLOCK_DIRT);
+    cb_fill_layers(&cb, 63, 63, BLOCK_GRASS_BLOCK);
+
+    PacketBuilder pb;
+    pb_init(&pb, 0x25);
+    if (cb_write_packet(&cb, &pb))
+        pb_send(&pb, ctx->net_conn);
+}
+
 static void send_keep_alive(ProtocolContext* ctx, int64_t id) {
     PacketBuilder pb;
     pb_init(&pb, 0x24); // clientbound keep alive
@@ -137,7 +153,14 @@ static void play_enter(ProtocolContext* ctx) {
     send_set_center_chunk(ctx, 0, 0);
 
     send_chunk_batch_start(ctx);
-    send_empty_chunk(ctx, 0, 0);
+    //send_empty_chunk(ctx, 0, 0);
+    for (int32_t cx = -1; cx <= 1; cx++)
+    {
+        for (int32_t cz = -1; cz <= 1; cz++)
+        {
+            send_flat_chunk(ctx, cx, cz);
+        }
+    }
     send_chunk_batch_finished(ctx, 1);
 
     send_synchronize_position(ctx);
