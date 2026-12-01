@@ -100,6 +100,8 @@ static MinecraftState status_handle(ProtocolContext* ctx, uint32_t packet_id, co
 
         return MC_STATE_DISCONNECTED;
     }
+    printf("[STATUS]: Unexpected packet ID: 0x%02X\n", packet_id);
+    return MC_STATE_DISCONNECTED;
 }
 
 void init_status_module() {
