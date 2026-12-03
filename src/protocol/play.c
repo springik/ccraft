@@ -169,15 +169,20 @@ static void play_enter(ProtocolContext* ctx) {
     send_synchronize_position(ctx);
 
     send_chunk_batch_start(ctx);
+    send_flat_chunk(ctx, 0, 0);
+    send_chunk_batch_finished(ctx, 1);
+
+    send_chunk_batch_start(ctx);
     //send_empty_chunk(ctx, 0, 0);
     for (int32_t cx = -1; cx <= 1; cx++)
     {
         for (int32_t cz = -1; cz <= 1; cz++)
         {
+            if (cx == 0 && cz == 0) continue;
             send_flat_chunk(ctx, cx, cz);
         }
     }
-    send_chunk_batch_finished(ctx, 1);
+    send_chunk_batch_finished(ctx, 8);
 
     send_keep_alive(ctx, (int64_t)ctx->last_keep_alive);
 }
