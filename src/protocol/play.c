@@ -134,6 +134,20 @@ static void send_keep_alive(ProtocolContext* ctx, int64_t id) {
     pb_send(&pb, ctx->net_conn);
 }
 
+static void send_default_spawn_position(ProtocolContext* ctx, int32_t x, int32_t y, int32_t z)
+{
+    PacketBuilder pb;
+    pb_init(&pb, 0x52);
+    // Need to pack x,y,z into 1 long
+    uint64_t packed = (((uint64_t)(x & 0x3FFFFFF)) << 38 ) |
+                      (((uint64_t)(z & 0x3FFFFFF)) << 12 ) |
+                      ((uint64_t)(y & 0x3FFFFFF));
+
+    pb_write_long(&pb, (int64_t)packed);
+    pb_write_float(&pb, 0.0f);
+    pb_send(&pb, ctx->net_conn);
+}
+
 void play_tick(ProtocolContext* ctx) {
     if (ctx->current_state != MC_STATE_PLAY)
         return;
@@ -150,7 +164,9 @@ static void play_enter(ProtocolContext* ctx) {
     ctx->last_keep_alive = time(nullptr);
 
     send_login_play(ctx);
+    send_default_spawn_position(ctx, 0, 64, 0); // If not set causes the client to hang on Loading terrain... for needlessly long
     send_set_center_chunk(ctx, 0, 0);
+    send_synchronize_position(ctx);
 
     send_chunk_batch_start(ctx);
     //send_empty_chunk(ctx, 0, 0);
@@ -163,7 +179,6 @@ static void play_enter(ProtocolContext* ctx) {
     }
     send_chunk_batch_finished(ctx, 1);
 
-    send_synchronize_position(ctx);
     send_keep_alive(ctx, (int64_t)ctx->last_keep_alive);
 }
 
